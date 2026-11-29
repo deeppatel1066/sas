@@ -17,7 +17,7 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 7000;
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/student-attendance';
+const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/student-attendance';
 
 const configuredOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
