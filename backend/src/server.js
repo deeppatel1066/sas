@@ -21,8 +21,10 @@ const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/student-a
 
 const configuredOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const vercelPreviewOriginPattern = /^https:\/\/sas-[a-z0-9-]+-deeppatel0793-9635\.vercel\.app$/i;
 
 const allowedOrigins = new Set([
   'http://localhost:5173',
@@ -35,7 +37,7 @@ const allowedOrigins = new Set([
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.has(origin) || vercelPreviewOriginPattern.test(origin)) return callback(null, true);
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
