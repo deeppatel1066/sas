@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { ArrowLeft, BookOpen, CalendarCheck, ChevronRight, Clock3, FilePlus2, Home, LogIn, UserRound, UsersRound } from 'lucide-react';
 import './styles.css';
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+
 function StudentRow({ student }) {
   return (
     <div className="student-row">
@@ -62,7 +64,7 @@ function App() {
       setTeacherView('students');
       setRosterError('');
       try {
-        const response = await fetch(`http://localhost:5000/api/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`);
+        const response = await fetch(`${apiBaseUrl}/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`);
         const result = await response.json();
         if (!response.ok) throw new Error(result.message);
         setTeacherRoster(result);
@@ -75,8 +77,8 @@ function App() {
       setTeacherView('sheets');
       setError('');
       const [sheetResponse, rosterResponse] = await Promise.all([
-        fetch(`http://localhost:5000/api/teacher/attendance-sheets?teacherEmail=${encodeURIComponent(teacherEmail)}`),
-        fetch(`http://localhost:5000/api/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`),
+        fetch(`${apiBaseUrl}/teacher/attendance-sheets?teacherEmail=${encodeURIComponent(teacherEmail)}`),
+        fetch(`${apiBaseUrl}/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`),
       ]);
       const result = await sheetResponse.json();
       const rosterResult = await rosterResponse.json();
@@ -88,7 +90,7 @@ function App() {
     async function openProfile() {
       setTeacherView('profile');
       setError('');
-      const response = await fetch(`http://localhost:5000/api/teacher/profile?teacherEmail=${encodeURIComponent(teacherEmail)}`);
+      const response = await fetch(`${apiBaseUrl}/teacher/profile?teacherEmail=${encodeURIComponent(teacherEmail)}`);
       const result = await response.json();
       if (!response.ok) setError(result.message);
       else setTeacherProfile(result.teacher);
@@ -114,7 +116,7 @@ function App() {
     async function openHistory() {
       setStudentView('history');
       setError('');
-      const response = await fetch(`http://localhost:5000/api/student/history?studentEmail=${encodeURIComponent(studentEmail)}`);
+      const response = await fetch(`${apiBaseUrl}/student/history?studentEmail=${encodeURIComponent(studentEmail)}`);
       const result = await response.json();
       if (!response.ok) setError(result.message);
       else setStudentHistory(result.history);
@@ -170,7 +172,7 @@ function App() {
     setError('');
 
     try {
-      const authResponse = await fetch(`http://localhost:5000/api/auth/${isRegistering ? 'register' : 'login'}`, {
+      const authResponse = await fetch(`${apiBaseUrl}/auth/${isRegistering ? 'register' : 'login'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, role }),
@@ -181,7 +183,7 @@ function App() {
         throw new Error(authResult.message);
       }
 
-      const response = await fetch(`http://localhost:5000/api/${role}/dashboard`);
+      const response = await fetch(`${apiBaseUrl}/${role}/dashboard`);
 
       if (!response.ok) {
         throw new Error('Unable to load your dashboard.');
@@ -193,9 +195,9 @@ function App() {
       } else {
         setStudentEmail(authResult.email);
         setStudentView('home');
-        const homeResponse = await fetch(`http://localhost:5000/api/student/home?studentEmail=${encodeURIComponent(authResult.email)}`);
+        const homeResponse = await fetch(`${apiBaseUrl}/student/home?studentEmail=${encodeURIComponent(authResult.email)}`);
         if (homeResponse.ok) setStudentClasses((await homeResponse.json()).classes);
-        const profileResponse = await fetch(`http://localhost:5000/api/student/profile?studentEmail=${encodeURIComponent(authResult.email)}`);
+        const profileResponse = await fetch(`${apiBaseUrl}/student/profile?studentEmail=${encodeURIComponent(authResult.email)}`);
         if (profileResponse.ok) setStudentDetails((await profileResponse.json()).student);
       }
       setHasEntered(true);
@@ -214,7 +216,7 @@ function App() {
 
     setError('');
     try {
-      const response = await fetch('http://localhost:5000/api/student/details', {
+      const response = await fetch(`${apiBaseUrl}/student/details`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ studentEmail, ...studentForm }),
@@ -248,7 +250,7 @@ function App() {
 
     setError('');
     try {
-      const response = await fetch('http://localhost:5000/api/teacher/classes', {
+      const response = await fetch(`${apiBaseUrl}/teacher/classes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ teacherEmail, ...classForm }),
@@ -273,7 +275,7 @@ function App() {
     }
 
     setError('');
-    const response = await fetch('http://localhost:5000/api/student/classes/join', {
+    const response = await fetch(`${apiBaseUrl}/student/classes/join`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentEmail, attendanceCode: studentCode.trim() }),
@@ -296,7 +298,7 @@ function App() {
     }
 
     setError('');
-    const response = await fetch('http://localhost:5000/api/student/attendance-sheets/submit', {
+    const response = await fetch(`${apiBaseUrl}/student/attendance-sheets/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentEmail, code: studentCode.trim() }),
@@ -332,7 +334,7 @@ function App() {
                   <span className="card-kicker">Your classes</span>
                   <h2>Students by class</h2>
                   <p>See how many students have joined each attendance class.</p>
-                  <button className="text-button card-action" type="button" onClick={async () => { setTeacherView('students'); const response = await fetch(`http://localhost:5000/api/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`); setTeacherRoster(await response.json()); }}>View student counts <ChevronRight size={16} /></button>
+                  <button className="text-button card-action" type="button" onClick={async () => { setTeacherView('students'); const response = await fetch(`${apiBaseUrl}/teacher/students?teacherEmail=${encodeURIComponent(teacherEmail)}`); setTeacherRoster(await response.json()); }}>View student counts <ChevronRight size={16} /></button>
                 </article>
                 <article className="dashboard-card dashboard-card-accent">
                   <span className="card-kicker">Live attendance</span>
@@ -359,14 +361,14 @@ function App() {
                 {sheetResult ? (
                   <div className="code-result" aria-live="polite"><p className="eyebrow">Sheet active</p><h2>{sheetResult.subject}</h2><p>Students can submit this code until the expiry time.</p><strong className="attendance-code">{sheetResult.code}</strong><p>Expires: {new Date(sheetResult.expiresAt).toLocaleTimeString()}</p><button className="back-button" type="button" onClick={() => setSheetResult(null)}>Create another sheet</button></div>
                 ) : (
-                  <form className="class-form" onSubmit={async (event) => { event.preventDefault(); if (!sheetForm.classId) { setError('Choose a class.'); return; } setError(''); const response = await fetch('http://localhost:5000/api/teacher/attendance-sheets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teacherEmail, ...sheetForm, durationMinutes: Number(sheetForm.durationMinutes) }) }); const result = await response.json(); if (!response.ok) setError(result.message); else setSheetResult(result.sheet); }}>
+                  <form className="class-form" onSubmit={async (event) => { event.preventDefault(); if (!sheetForm.classId) { setError('Choose a class.'); return; } setError(''); const response = await fetch(`${apiBaseUrl}/teacher/attendance-sheets`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teacherEmail, ...sheetForm, durationMinutes: Number(sheetForm.durationMinutes) }) }); const result = await response.json(); if (!response.ok) setError(result.message); else setSheetResult(result.sheet); }}>
                     <label htmlFor="sheetDate">Date</label><input id="sheetDate" type="date" value={sheetForm.attendanceDate} onChange={(event) => setSheetForm({ ...sheetForm, attendanceDate: event.target.value })} />
                     <label htmlFor="sheetDuration">Open for (minutes)</label><input id="sheetDuration" type="number" min="1" max="1440" value={sheetForm.durationMinutes} onChange={(event) => setSheetForm({ ...sheetForm, durationMinutes: event.target.value })} />
                     <label htmlFor="sheetClass">Subject / class</label><select id="sheetClass" value={sheetForm.classId} onChange={(event) => setSheetForm({ ...sheetForm, classId: event.target.value })}><option value="">Choose a class</option>{teacherRoster?.classes.map((classItem) => <option key={classItem.id} value={classItem.id}>{classItem.title} - {classItem.group}</option>)}</select>
                     {error && <p className="form-error" role="alert">{error}</p>}<button className="continue-button" type="submit"><CalendarCheck size={17} />Create attendance sheet</button>
                   </form>
                 )}
-                <div className="sheet-notifications"><span className="card-kicker">Teacher approval</span><h2>Student requests</h2>{attendanceSheets.flatMap((sheet) => sheet.pendingRequests.map((request) => <div className="request-row" key={request.id}><span>{request.student?.name || request.studentEmail}</span><span>{sheet.subject}</span><button className="allow-button" type="button" onClick={async () => { await fetch(`http://localhost:5000/api/teacher/attendance-requests/${request.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teacherEmail, allow: true }) }); const refreshed = await fetch(`http://localhost:5000/api/teacher/attendance-sheets?teacherEmail=${encodeURIComponent(teacherEmail)}`); setAttendanceSheets((await refreshed.json()).sheets); }}>Allow</button></div>))}{attendanceSheets.every((sheet) => sheet.pendingRequests.length === 0) && <p className="empty-roster">No pending student requests.</p>}</div>
+                <div className="sheet-notifications"><span className="card-kicker">Teacher approval</span><h2>Student requests</h2>{attendanceSheets.flatMap((sheet) => sheet.pendingRequests.map((request) => <div className="request-row" key={request.id}><span>{request.student?.name || request.studentEmail}</span><span>{sheet.subject}</span><button className="allow-button" type="button" onClick={async () => { await fetch(`${apiBaseUrl}/teacher/attendance-requests/${request.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teacherEmail, allow: true }) }); const refreshed = await fetch(`${apiBaseUrl}/teacher/attendance-sheets?teacherEmail=${encodeURIComponent(teacherEmail)}`); setAttendanceSheets((await refreshed.json()).sheets); }}>Allow</button></div>))}{attendanceSheets.every((sheet) => sheet.pendingRequests.length === 0) && <p className="empty-roster">No pending student requests.</p>}</div>
               </section>
             ) : teacherView === 'students' ? (
               <section className="teacher-subpage">
